@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ארגז כלים</title>
+<meta name="claude:search" content="אפליקציית כלים יומיומית למסך קטן בעברית: רשימת קניות ומשימות, מעקב הכנסות והוצאות חודשי עם חישוב מעשרות, ורשימת הלוואות של אנשים שחייבים כסף, מחשבון מע״מ, ממיר דולר לשקל, חלוקת חשבון וטיימר עם צלצול. הנתונים נשמרים בטלפון. נראית כמו אפליקציית פנקס כיס.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E6B8A">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#E8EDF1;--card:#fff;--ink:#16212B;--mute:#5B6B78;--acc:#0E6B8A;--accInk:#fff;--warn:#C8571A;--line:#CBD5DC;--c-list:#0E6B8A;--t-list:#D9EEF5;--c-spend:#2E7D4F;--t-spend:#DCEFE3;--c-calc:#6A4FB3;--t-calc:#E7E1F6;--c-timer:#B02E50;--t-timer:#F8DFE6;--c-loans:#8A5A00;--t-loans:#F4E7C6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181F;--card:#19242D;--ink:#E6EDF2;--mute:#92A3B0;--acc:#4FB3D3;--accInk:#08222C;--warn:#F0925A;--line:#2B3A45;--c-list:#4FB3D3;--t-list:#17323C;--c-spend:#6FCB94;--t-spend:#183226;--c-calc:#A793E8;--t-calc:#2A2442;--c-timer:#F07A98;--t-timer:#3A1D27;--c-loans:#E8B84A;--t-loans:#3A2F12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181F;--card:#19242D;--ink:#E6EDF2;--mute:#92A3B0;--acc:#4FB3D3;--accInk:#08222C;--warn:#F0925A;--line:#2B3A45;--c-list:#4FB3D3;--t-list:#17323C;--c-spend:#6FCB94;--t-spend:#183226;--c-calc:#A793E8;--t-calc:#2A2442;--c-timer:#F07A98;--t-timer:#3A1D27;--c-loans:#E8B84A;--t-loans:#3A2F12;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Heebo,system-ui,"Segoe UI",Arial,sans-serif;padding-bottom:76px}
+main{max-width:480px;margin:0 auto;padding:12px}
+section{display:none}
+section.on{display:block}
+:root[data-tab="list"]{--acc:var(--c-list);--tint:var(--t-list)}
+:root[data-tab="spend"]{--acc:var(--c-spend);--tint:var(--t-spend)}
+:root[data-tab="calc"]{--acc:var(--c-calc);--tint:var(--t-calc)}
+:root[data-tab="timer"]{--acc:var(--c-timer);--tint:var(--t-timer)}
+:root[data-tab="loans"]{--acc:var(--c-loans);--tint:var(--t-loans)}
+h1{font-size:22px;font-weight:800;margin:4px 0 12px;background:var(--tint);color:var(--acc);padding:10px 14px;border-radius:12px;border-inline-start:6px solid var(--acc)}
+.card{border-top:3px solid var(--acc)}
+.card h2{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:16px;font-weight:600;margin:0 0 8px;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;min-height:48px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 2px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:0 16px;background:var(--acc);color:var(--accInk);cursor:pointer}
+button.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button.on{background:var(--acc);color:var(--accInk)}
+button.x{background:none;color:var(--warn);min-width:44px;padding:0;font-size:20px}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .t{flex:1;word-break:break-word}
+li.done .t{text-decoration:line-through;color:var(--mute)}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--acc)}
+.big{font-size:34px;font-weight:800;line-height:1.1;color:var(--acc)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}
+.sum b{font-weight:800}
+.empty{color:var(--mute);padding:8px 0}
+.seg{display:flex;gap:8px;margin-top:6px}
+.seg button{flex:1}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin:6px 0}
+.clock.end{color:var(--warn)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:14px;font-weight:600;padding:8px 2px;border-radius:10px}
+nav a[data-t="list"]{color:var(--c-list)}nav a[data-t="spend"]{color:var(--c-spend)}nav a[data-t="calc"]{color:var(--c-calc)}nav a[data-t="timer"]{color:var(--c-timer)}nav a[data-t="loans"]{color:var(--c-loans)}
+nav a.on{background:var(--tint)}
+nav a.on b{transform:scale(1.15)}
+nav a b{display:block;font-size:20px;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="loans">
+<h1>הלוואות</h1>
+<div class="card">
+<h2>סה״כ חייבים לי</h2>
+<div class="big" id="ln-total">0 ₪</div>
+</div>
+<div class="card">
+<div class="row"><input id="ln-name" placeholder="שם החייב" style="flex:1.4"><input id="ln-amt" type="number" inputmode="decimal" placeholder="סכום ₪" style="flex:1"></div>
+<input id="ln-date" type="date" aria-label="תאריך" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><button id="ln-add" style="flex:1">הוסף</button><button id="ln-cancel" class="alt" hidden>בטל</button></div>
+<ul id="ln-ul"></ul>
+</div>
+</section>
+
+<section id="list">
+<h1>רשימה</h1>
+<div class="card">
+<div class="row"><input id="li-in" placeholder="מה להוסיף?" enterkeyhint="done"><button id="li-add">הוסף</button></div>
+<ul id="li-ul"></ul>
+<div class="row" style="margin-top:10px"><button class="alt" id="li-clear" style="flex:1">נקה מסומנים</button></div>
+</div>
+</section>
+
+<section id="spend">
+<h1>הכנסות והוצאות</h1>
+<div class="card">
+<h2>סיכום החודש</h2>
+<div class="sum"><span>הכנסות</span><b id="sp-sum-in" style="color:var(--c-spend)">0 ₪</b></div>
+<div class="sum"><span>הוצאות</span><b id="sp-sum-out" style="color:var(--warn)">0 ₪</b></div>
+<div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span>מעשרות (10% מההכנסות)</span><b id="sp-maaser" style="color:var(--acc)">0 ₪</b></div>
+</div>
+<div class="card">
+<div class="seg" style="margin:0 0 8px"><button id="sp-k-out" class="on">הוצאה</button><button id="sp-k-in" class="alt">הכנסה</button></div>
+<div class="row"><input id="sp-amt" type="number" inputmode="decimal" placeholder="סכום ₪" style="flex:1"><input id="sp-note" placeholder="תיאור" style="flex:1.4"></div>
+<input id="sp-date" type="date" aria-label="תאריך" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><button id="sp-add" style="flex:1">שמור</button><button id="sp-cancel" class="alt" hidden>בטל</button></div>
+<ul id="sp-ul"></ul>
+</div>
+</section>
+
+<section id="calc">
+<h1>חישוב</h1>
+<div class="card">
+<h2>מע״מ</h2>
+<div class="row"><input id="v-a" type="number" inputmode="decimal" placeholder="סכום"><input id="v-r" type="number" inputmode="decimal" value="18" style="max-width:90px" aria-label="אחוז מע״מ"></div>
+<div class="seg"><button id="v-pre" class="on">לפני מע״מ</button><button id="v-inc" class="alt">כולל מע״מ</button></div>
+<div id="v-out" style="margin-top:8px"></div>
+</div>
+<div class="card">
+<h2>דולר ושקל</h2>
+<label for="c-r">שער (₪ לדולר)</label>
+<input id="c-r" type="number" inputmode="decimal" step="0.01">
+<label for="c-u">דולר</label>
+<input id="c-u" type="number" inputmode="decimal">
+<label for="c-s">שקלים</label>
+<input id="c-s" type="number" inputmode="decimal">
+</div>
+<div class="card">
+<h2>חלוקת חשבון</h2>
+<div class="row"><input id="s-b" type="number" inputmode="decimal" placeholder="סכום"><input id="s-n" type="number" inputmode="numeric" value="2" style="max-width:80px" aria-label="מספר אנשים"><input id="s-t" type="number" inputmode="decimal" value="0" style="max-width:80px" aria-label="טיפ באחוזים"></div>
+<div id="s-out" style="margin-top:8px"></div>
+</div>
+</section>
+
+<section id="timer">
+<h1>טיימר</h1>
+<div class="card">
+<div class="clock" id="t-clock">05:00</div>
+<div class="presets" id="t-pre"></div>
+<div class="row"><input id="t-min" type="number" inputmode="numeric" placeholder="דקות" style="max-width:110px"><button id="t-go" style="flex:1">התחל</button><button class="alt" id="t-reset">אפס</button></div>
+</div>
+</section>
+
+</main>
+
+<nav>
+<a href="#loans" data-t="loans"><b>⇄</b>הלוואות</a>
+<a href="#list" data-t="list"><b>✓</b>רשימה</a>
+<a href="#spend" data-t="spend"><b>₪</b>כסף</a>
+<a href="#calc" data-t="calc"><b>%</b>חישוב</a>
+<a href="#timer" data-t="timer"><b>◷</b>טיימר</a>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:2});
+const num=el=>parseFloat(el.value)||0;
+
+/* ניווט */
+const tabs=['loans','list','spend','calc','timer'];
+function show(){
+  const h=(location.hash||'#list').slice(1);
+  const t=tabs.includes(h)?h:'list';
+  tabs.forEach(n=>{$('#'+n).classList.toggle('on',n===t)});
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  document.documentElement.dataset.tab=t;window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+
+/* רשימה */
+let items=store.get('items',[]);
+function drawList(){
+  const ul=$('#li-ul');ul.textContent='';
+  if(!items.length){const p=document.createElement('div');p.className='empty';p.textContent='הרשימה ריקה. הוסף את הפריט הראשון.';ul.after(p);p.id='li-empty'}
+  else{const e=$('#li-empty');if(e)e.remove()}
+  items.forEach((it,i)=>{
+    const li=document.createElement('li');if(it.d)li.className='done';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!it.d;
+    cb.onchange=()=>{it.d=cb.checked;store.set('items',items);drawList()};
+    const t=document.createElement('span');t.className='t';t.textContent=it.t;
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחק');
+    x.onclick=()=>{items.splice(i,1);store.set('items',items);drawList()};
+    li.append(cb,t,x);ul.append(li);
+  });
+}
+function addItem(){const v=$('#li-in').value.trim();if(!v)return;items.unshift({t:v,d:false});store.set('items',items);$('#li-in').value='';drawList()}
+$('#li-add').onclick=addItem;
+$('#li-in').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
+$('#li-clear').onclick=()=>{items=items.filter(i=>!i.d);store.set('items',items);drawList()};
+
+/* הלוואות */
+let loans=store.get('loans',[]),lEdit=null;
+function drawLoans(){
+  const ul=$('#ln-ul');ul.textContent='';
+  $('#ln-total').textContent=fmt(loans.reduce((a,l)=>a+l.a,0))+' ₪';
+  loans.forEach(l=>{
+    const li=document.createElement('li');
+    const t=document.createElement('span');t.className='t';t.textContent=l.n;const d=new Date(l.ts||Date.now());const h=document.createElement('small');h.style.cssText='display:block;color:var(--mute);font-size:13px';h.textContent=heb(d)+' · '+d.getDate()+'/'+(d.getMonth()+1);t.append(h);
+    const a=document.createElement('b');a.textContent=fmt(l.a)+' ₪';
+    const e=document.createElement('button');e.className='x';e.style.color='var(--acc)';e.textContent='✎';e.setAttribute('aria-label','ערוך');
+    e.onclick=()=>{lEdit=l;$('#ln-name').value=l.n;$('#ln-amt').value=l.a;$('#ln-date').value=ymd(new Date(l.ts));$('#ln-add').textContent='עדכן';$('#ln-cancel').hidden=false;$('#ln-name').focus()};
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחק (שולם)');
+    x.onclick=()=>{if(lEdit===l)resetLoan();loans=loans.filter(z=>z!==l);store.set('loans',loans);drawLoans()};
+    li.append(t,a,e,x);ul.append(li);
+  });
+  if(!loans.length){const li=document.createElement('li');li.className='empty';li.textContent='אין חובות רשומים.';ul.append(li)}
+}
+function resetLoan(){lEdit=null;$('#ln-name').value='';$('#ln-amt').value='';$('#ln-date').value=ymd(new Date());$('#ln-add').textContent='הוסף';$('#ln-cancel').hidden=true}
+$('#ln-add').onclick=()=>{
+  const n=$('#ln-name').value.trim(),a=num($('#ln-amt'));if(!n||!a)return;
+  const day=$('#ln-date').value||ymd(new Date());const ts=(lEdit&&ymd(new Date(lEdit.ts))===day)?lEdit.ts:(day===ymd(new Date())?Date.now():new Date(day+'T12:00:00').getTime());
+  if(lEdit){const i=loans.indexOf(lEdit);if(i>-1)loans[i]={n,a,ts}}else loans.push({n,a,ts});
+  store.set('loans',loans);resetLoan();drawLoans();
+};
+$('#ln-cancel').onclick=resetLoan;
+
+/* הוצאות */
+function gim(n){
+  const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל'];
+  const s=n===15?'טו':n===16?'טז':t[Math.floor(n/10)]+o[n%10];
+  return s.length===1?s+'׳':s.slice(0,-1)+'״'+s.slice(-1);
+}
+function heb(d){try{const f=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long'});const n=parseInt(f.formatToParts(d).find(p=>p.type==='day').value,10);return f.format(d).replace(/\d+/,gim(n))}catch(e){return ''}}
+let spends=store.get('spends',[]);
+function drawSpend(){
+  const now=new Date(),m=now.getFullYear()*12+now.getMonth();
+  const cur=spends.filter(s=>{const d=new Date(s.ts);return d.getFullYear()*12+d.getMonth()===m});
+  const inc=cur.filter(s=>s.k==='in').reduce((a,s)=>a+s.a,0),exp=cur.filter(s=>s.k!=='in').reduce((a,s)=>a+s.a,0),bal=inc-exp;
+  $('#sp-maaser').textContent=fmt(inc*0.1)+' ₪';
+  $('#sp-sum-in').textContent=fmt(inc)+' ₪';$('#sp-sum-out').textContent=fmt(exp)+' ₪';
+  const ul=$('#sp-ul');ul.textContent='';
+  cur.slice().reverse().forEach(s=>{
+    const li=document.createElement('li');
+    const t=document.createElement('span');t.className='t';
+    const d=new Date(s.ts);
+    t.textContent=(s.n||'ללא תיאור');const h=document.createElement('small');h.style.cssText='display:block;color:var(--mute);font-size:13px';h.textContent=heb(d)+' · '+d.getDate()+'/'+(d.getMonth()+1);t.append(h);
+    const a=document.createElement('b');a.textContent=(s.k==='in'?'+':'−')+fmt(s.a)+' ₪';a.style.color=s.k==='in'?'var(--c-spend)':'var(--warn)';
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחק');
+    x.onclick=()=>{if(editing===s)resetSp();spends=spends.filter(z=>z!==s);store.set('spends',spends);drawSpend()};
+    const e=document.createElement('button');e.className='x';e.style.color='var(--acc)';e.textContent='✎';e.setAttribute('aria-label','ערוך');e.onclick=()=>startEdit(s);li.append(t,a,e,x);ul.append(li);
+  });
+  if(!cur.length){const li=document.createElement('li');li.className='empty';li.textContent='עוד אין תנועות החודש.';ul.append(li)}
+}
+let spKind='out',editing=null;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function setKind(k){spKind=k;$('#sp-k-out').className=k==='out'?'on':'alt';$('#sp-k-in').className=k==='in'?'on':'alt'}
+function resetSp(){editing=null;$('#sp-amt').value='';$('#sp-note').value='';$('#sp-date').value=ymd(new Date());setKind('out');$('#sp-add').textContent='שמור';$('#sp-cancel').hidden=true}
+function saveSp(a){
+  const day=$('#sp-date').value||ymd(new Date());
+  const keep=editing&&ymd(new Date(editing.ts))===day;
+  const ts=keep?editing.ts:(day===ymd(new Date())?Date.now():new Date(day+'T12:00:00').getTime());
+  const rec={a,k:spKind,n:$('#sp-note').value.trim(),ts};
+  if(editing){const i=spends.indexOf(editing);if(i>-1)spends[i]=rec}else spends.push(rec);
+  store.set('spends',spends);resetSp();drawSpend();
+}
+function startEdit(s){
+  editing=s;$('#sp-amt').value=s.a;$('#sp-note').value=s.n||'';$('#sp-date').value=ymd(new Date(s.ts));setKind(s.k==='in'?'in':'out');
+  $('#sp-add').textContent='עדכן';$('#sp-cancel').hidden=false;$('#sp-amt').focus();window.scrollTo(0,0);
+}
+$('#sp-cancel').onclick=resetSp;
+$('#sp-k-out').onclick=()=>{spKind='out';$('#sp-k-out').className='on';$('#sp-k-in').className='alt'};
+$('#sp-k-in').onclick=()=>{spKind='in';$('#sp-k-in').className='on';$('#sp-k-out').className='alt'};
+$('#sp-add').onclick=()=>{
+  const a=num($('#sp-amt'));if(!a)return;
+  saveSp(a);
+  
+};
+
+/* מע״מ */
+let vatInc=false;
+function vat(){
+  const a=num($('#v-a')),r=num($('#v-r'))/100;
+  let base,v,tot;
+  if(vatInc){tot=a;base=a/(1+r);v=a-base}else{base=a;v=a*r;tot=a+v}
+  $('#v-out').innerHTML='';
+  [['לפני מע״מ',base],['מע״מ',v],['סה״כ',tot]].forEach(([k,x],i)=>{
+    const d=document.createElement('div');d.className='sum';
+    const s=document.createElement('span');s.textContent=k;
+    const b=document.createElement('b');b.textContent=fmt(x)+' ₪';if(i===2)b.style.color='var(--acc)';
+    d.append(s,b);$('#v-out').append(d);
+  });
+}
+$('#v-pre').onclick=()=>{vatInc=false;$('#v-pre').className='on';$('#v-inc').className='alt';vat()};
+$('#v-inc').onclick=()=>{vatInc=true;$('#v-inc').className='on';$('#v-pre').className='alt';vat()};
+['#v-a','#v-r'].forEach(s=>$(s).addEventListener('input',vat));
+
+/* מט״ח */
+$('#c-r').value=store.get('rate',3.25);
+$('#c-r').addEventListener('input',()=>{store.set('rate',num($('#c-r')));$('#c-u').dispatchEvent(new Event('input'))});
+$('#c-u').addEventListener('input',()=>{const r=num($('#c-r'));$('#c-s').value=$('#c-u').value===''?'':Math.round(num($('#c-u'))*r*100)/100});
+$('#c-s').addEventListener('input',()=>{const r=num($('#c-r'));$('#c-u').value=($('#c-s').value===''||!r)?'':Math.round(num($('#c-s'))/r*100)/100});
+
+/* חלוקת חשבון */
+function split(){
+  const b=num($('#s-b')),n=Math.max(1,Math.round(num($('#s-n')))),t=num($('#s-t'))/100;
+  const tot=b*(1+t),per=tot/n;
+  $('#s-out').innerHTML='';
+  [['סה״כ כולל טיפ',tot+' '],['לכל אחד',per+' ']].forEach(([k,x],i)=>{
+    const d=document.createElement('div');d.className='sum';
+    const s=document.createElement('span');s.textContent=k;
+    const bb=document.createElement('b');bb.textContent=fmt(parseFloat(x))+' ₪';if(i===1)bb.style.color='var(--acc)';
+    d.append(s,bb);$('#s-out').append(d);
+  });
+}
+['#s-b','#s-n','#s-t'].forEach(s=>$(s).addEventListener('input',split));
+
+/* טיימר */
+let total=300,orig=300,end=0,run=false,tick=null,ac=null;
+const clock=$('#t-clock');
+function paint(sec){const m=Math.floor(sec/60),s=sec%60;clock.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function beep(){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.4,0.8].forEach(o=>{const osc=ac.createOscillator(),g=ac.createGain();osc.frequency.value=880;g.gain.value=0.3;osc.connect(g);g.connect(ac.destination);osc.start(ac.currentTime+o);osc.stop(ac.currentTime+o+0.25)});
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+}
+function loop(){
+  const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+  paint(left);
+  if(left<=0){stop();clock.classList.add('end');$('#t-go').textContent='התחל';beep()}
+}
+function stop(){run=false;clearInterval(tick)}
+function setTotal(s){stop();total=s;orig=s;clock.classList.remove('end');paint(s);$('#t-go').textContent='התחל'}
+$('#t-go').onclick=()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+  if(run){total=Math.max(1,Math.ceil((end-Date.now())/1000));stop();$('#t-go').textContent='המשך';return}
+  const custom=num($('#t-min'));if(custom>0){total=Math.round(custom*60);orig=total;$('#t-min').value=''}
+  clock.classList.remove('end');
+  end=Date.now()+total*1000;run=true;$('#t-go').textContent='השהה';
+  clearInterval(tick);tick=setInterval(loop,250);loop();
+};
+$('#t-reset').onclick=()=>setTotal(orig);
+[1,5,10,15].forEach(m=>{
+  const b=document.createElement('button');b.className='alt';b.textContent=m+"׳";b.setAttribute('aria-label',m+' דקות');
+  b.onclick=()=>setTotal(m*60);$('#t-pre').append(b);
+});
+
+drawList();drawLoans();resetLoan();resetSp();drawSpend();vat();split();$('#c-u').dispatchEvent(new Event('input'));paint(total);show();
+</script>
+</body>
+</html>
