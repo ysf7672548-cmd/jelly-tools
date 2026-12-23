@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ארגז כלים</title>
-<meta name="claude:search" content="אפליקציית כלים יומיומית למסך קטן בעברית: רשימת קניות ומשימות, מעקב הכנסות והוצאות חודשי עם חישוב מעשרות, ורשימת הלוואות של אנשים שחייבים כסף, מחשבון מע״מ, ממיר דולר לשקל, חלוקת חשבון וטיימר עם צלצול. הנתונים נשמרים בטלפון. נראית כמו אפליקציית פנקס כיס.">
+<meta name="claude:search" content="אפליקציית כלים יומיומית למסך קטן בעברית: כמה רשימות בשמות שונים (קניות ומשימות), מעקב הכנסות והוצאות חודשי עם חישוב מעשרות, ורשימת הלוואות של אנשים שחייבים כסף עם תזכורת אחרי שבוע, מחשבון מע״מ, ממיר דולר לשקל, חלוקת חשבון וטיימר עם צלצול. הנתונים נשמרים בטלפון. נראית כמו אפליקציית פנקס כיס.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E6B8A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
@@ -48,6 +48,11 @@ li input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--a
 .empty{color:var(--mute);padding:8px 0}
 .seg{display:flex;gap:8px;margin-top:6px}
 .seg button{flex:1}
+#li-tabs button{flex:1 1 30%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modal .box{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;width:100%;max-width:400px;max-height:80%;overflow:auto;border-top:6px solid var(--c-loans)}
+.modal h2{margin:0 0 8px;font-size:20px;color:var(--c-loans)}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin:6px 0}
 .clock.end{color:var(--warn)}
@@ -71,6 +76,7 @@ nav a b{display:block;font-size:20px;line-height:1.1}
 </div>
 <div class="card">
 <div class="row"><input id="ln-name" placeholder="שם החייב" style="flex:1.4"><input id="ln-amt" type="number" inputmode="decimal" placeholder="סכום ₪" style="flex:1"></div>
+<input id="ln-note" placeholder="פרטי ההלוואה (לא חובה)" style="margin-top:8px">
 <input id="ln-date" type="date" aria-label="תאריך" style="margin-top:8px">
 <div class="row" style="margin-top:8px"><button id="ln-add" style="flex:1">הוסף</button><button id="ln-cancel" class="alt" hidden>בטל</button></div>
 <ul id="ln-ul"></ul>
@@ -78,11 +84,18 @@ nav a b{display:block;font-size:20px;line-height:1.1}
 </section>
 
 <section id="list">
-<h1>רשימה</h1>
+<h1 id="li-title">רשימה</h1>
+<div class="seg" id="li-tabs" style="flex-wrap:wrap;margin:0 0 10px"></div>
 <div class="card">
 <div class="row"><input id="li-in" placeholder="מה להוסיף?" enterkeyhint="done"><button id="li-add">הוסף</button></div>
 <ul id="li-ul"></ul>
 <div class="row" style="margin-top:10px"><button class="alt" id="li-clear" style="flex:1">נקה מסומנים</button></div>
+</div>
+<div class="card">
+<h2>ניהול רשימות</h2>
+<input id="li-name" placeholder="שם לרשימה">
+<div class="row" style="margin-top:8px"><button id="li-new" style="flex:1">רשימה חדשה</button><button class="alt" id="li-rename" style="flex:1">שנה שם</button></div>
+<button class="alt" id="li-del" style="width:100%;margin-top:8px;color:var(--warn)">מחק רשימה</button>
 </div>
 </section>
 
@@ -138,9 +151,18 @@ nav a b{display:block;font-size:20px;line-height:1.1}
 
 </main>
 
+<div class="modal" id="rem" hidden role="dialog" aria-modal="true" aria-labelledby="rem-h">
+<div class="box">
+<h2 id="rem-h">תזכורת הלוואות</h2>
+<div>עבר שבוע או יותר מאז שרשמת:</div>
+<ul id="rem-ul"></ul>
+<div class="row" style="margin-top:12px"><button id="rem-go" style="flex:1">להלוואות</button><button class="alt" id="rem-ok" style="flex:1">הבנתי</button></div>
+</div>
+</div>
+
 <nav>
 <a href="#loans" data-t="loans"><b>⇄</b>הלוואות</a>
-<a href="#list" data-t="list"><b>✓</b>רשימה</a>
+<a href="#list" data-t="list"><b>✓</b>רשימות</a>
 <a href="#spend" data-t="spend"><b>₪</b>כסף</a>
 <a href="#calc" data-t="calc"><b>%</b>חישוב</a>
 <a href="#timer" data-t="timer"><b>◷</b>טיימר</a>
@@ -166,26 +188,50 @@ function show(){
 }
 addEventListener('hashchange',show);
 
-/* רשימה */
-let items=store.get('items',[]);
+/* רשימות */
+let lists=store.get('lists',null);
+if(!Array.isArray(lists)||!lists.length){lists=[{id:1,name:'רשימה',items:store.get('items',[])}]}
+let curList=store.get('curList',lists[0].id);
+if(!lists.some(l=>l.id===curList))curList=lists[0].id;
+const curL=()=>lists.find(l=>l.id===curList);
+const saveLists=()=>{store.set('lists',lists);store.set('curList',curList)};
+function drawTabs(){
+  const box=$('#li-tabs');box.textContent='';
+  lists.forEach(l=>{
+    const b=document.createElement('button');b.textContent=l.name;b.className=l.id===curList?'on':'alt';
+    b.onclick=()=>{curList=l.id;saveLists();drawTabs();drawList()};
+    box.append(b);
+  });
+}
 function drawList(){
+  const L=curL(),items=L.items;
+  $('#li-title').textContent=L.name;
   const ul=$('#li-ul');ul.textContent='';
-  if(!items.length){const p=document.createElement('div');p.className='empty';p.textContent='הרשימה ריקה. הוסף את הפריט הראשון.';ul.after(p);p.id='li-empty'}
-  else{const e=$('#li-empty');if(e)e.remove()}
+  const old=$('#li-empty');if(old)old.remove();
+  if(!items.length){const p=document.createElement('div');p.className='empty';p.id='li-empty';p.textContent='הרשימה ריקה. הוסף את הפריט הראשון.';ul.after(p)}
   items.forEach((it,i)=>{
     const li=document.createElement('li');if(it.d)li.className='done';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!it.d;
-    cb.onchange=()=>{it.d=cb.checked;store.set('items',items);drawList()};
+    cb.onchange=()=>{it.d=cb.checked;saveLists();drawList()};
     const t=document.createElement('span');t.className='t';t.textContent=it.t;
     const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחק');
-    x.onclick=()=>{items.splice(i,1);store.set('items',items);drawList()};
+    x.onclick=()=>{items.splice(i,1);saveLists();drawList()};
     li.append(cb,t,x);ul.append(li);
   });
 }
-function addItem(){const v=$('#li-in').value.trim();if(!v)return;items.unshift({t:v,d:false});store.set('items',items);$('#li-in').value='';drawList()}
+function addItem(){const v=$('#li-in').value.trim();if(!v)return;curL().items.unshift({t:v,d:false});saveLists();$('#li-in').value='';drawList()}
 $('#li-add').onclick=addItem;
 $('#li-in').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
-$('#li-clear').onclick=()=>{items=items.filter(i=>!i.d);store.set('items',items);drawList()};
+$('#li-clear').onclick=()=>{const L=curL();L.items=L.items.filter(i=>!i.d);saveLists();drawList()};
+$('#li-new').onclick=()=>{const n=$('#li-name').value.trim();if(!n)return;const id=Date.now();lists.push({id,name:n,items:[]});curList=id;$('#li-name').value='';saveLists();drawTabs();drawList()};
+$('#li-rename').onclick=()=>{const n=$('#li-name').value.trim();if(!n)return;curL().name=n;$('#li-name').value='';saveLists();drawTabs();drawList()};
+let delArm=0;
+$('#li-del').onclick=()=>{
+  const b=$('#li-del');
+  if(lists.length<2){b.textContent='אי אפשר למחוק את הרשימה האחרונה';setTimeout(()=>{b.textContent='מחק רשימה'},2500);return}
+  if(!delArm){delArm=1;b.textContent='לחץ שוב כדי למחוק';setTimeout(()=>{delArm=0;b.textContent='מחק רשימה'},3000);return}
+  delArm=0;lists=lists.filter(l=>l.id!==curList);curList=lists[0].id;b.textContent='מחק רשימה';saveLists();drawTabs();drawList();
+};
 
 /* הלוואות */
 let loans=store.get('loans',[]),lEdit=null;
@@ -194,21 +240,21 @@ function drawLoans(){
   $('#ln-total').textContent=fmt(loans.reduce((a,l)=>a+l.a,0))+' ₪';
   loans.forEach(l=>{
     const li=document.createElement('li');
-    const t=document.createElement('span');t.className='t';t.textContent=l.n;const d=new Date(l.ts||Date.now());const h=document.createElement('small');h.style.cssText='display:block;color:var(--mute);font-size:13px';h.textContent=heb(d)+' · '+d.getDate()+'/'+(d.getMonth()+1);t.append(h);
+    const t=document.createElement('span');t.className='t';t.textContent=l.n;if(l.d){const p=document.createElement('small');p.style.cssText='display:block;margin-top:2px;font-size:14px';p.textContent=l.d;t.append(p)}const d=new Date(l.ts||Date.now());const h=document.createElement('small');h.style.cssText='display:block;color:var(--mute);font-size:13px';h.textContent=heb(d)+' · '+d.getDate()+'/'+(d.getMonth()+1);t.append(h);if(Date.now()-(l.ts||Date.now())>=7*864e5){const w=document.createElement('small');w.style.cssText='display:block;color:var(--warn);font-weight:600;font-size:13px';w.textContent='עבר שבוע ויותר';t.append(w)}
     const a=document.createElement('b');a.textContent=fmt(l.a)+' ₪';
     const e=document.createElement('button');e.className='x';e.style.color='var(--acc)';e.textContent='✎';e.setAttribute('aria-label','ערוך');
-    e.onclick=()=>{lEdit=l;$('#ln-name').value=l.n;$('#ln-amt').value=l.a;$('#ln-date').value=ymd(new Date(l.ts));$('#ln-add').textContent='עדכן';$('#ln-cancel').hidden=false;$('#ln-name').focus()};
+    e.onclick=()=>{lEdit=l;$('#ln-name').value=l.n;$('#ln-amt').value=l.a;$('#ln-date').value=ymd(new Date(l.ts));$('#ln-note').value=l.d||'';$('#ln-add').textContent='עדכן';$('#ln-cancel').hidden=false;$('#ln-name').focus()};
     const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחק (שולם)');
     x.onclick=()=>{if(lEdit===l)resetLoan();loans=loans.filter(z=>z!==l);store.set('loans',loans);drawLoans()};
     li.append(t,a,e,x);ul.append(li);
   });
   if(!loans.length){const li=document.createElement('li');li.className='empty';li.textContent='אין חובות רשומים.';ul.append(li)}
 }
-function resetLoan(){lEdit=null;$('#ln-name').value='';$('#ln-amt').value='';$('#ln-date').value=ymd(new Date());$('#ln-add').textContent='הוסף';$('#ln-cancel').hidden=true}
+function resetLoan(){lEdit=null;$('#ln-name').value='';$('#ln-amt').value='';$('#ln-note').value='';$('#ln-date').value=ymd(new Date());$('#ln-add').textContent='הוסף';$('#ln-cancel').hidden=true}
 $('#ln-add').onclick=()=>{
-  const n=$('#ln-name').value.trim(),a=num($('#ln-amt'));if(!n||!a)return;
+  const n=$('#ln-name').value.trim(),a=num($('#ln-amt')),d=$('#ln-note').value.trim();if(!n||!a)return;
   const day=$('#ln-date').value||ymd(new Date());const ts=(lEdit&&ymd(new Date(lEdit.ts))===day)?lEdit.ts:(day===ymd(new Date())?Date.now():new Date(day+'T12:00:00').getTime());
-  if(lEdit){const i=loans.indexOf(lEdit);if(i>-1)loans[i]={n,a,ts}}else loans.push({n,a,ts});
+  if(lEdit){const i=loans.indexOf(lEdit);if(i>-1)loans[i]={n,a,d,ts}}else loans.push({n,a,d,ts});
   store.set('loans',loans);resetLoan();drawLoans();
 };
 $('#ln-cancel').onclick=resetLoan;
@@ -264,6 +310,24 @@ $('#sp-add').onclick=()=>{
   saveSp(a);
   
 };
+
+/* תזכורת הלוואות */
+function remind(){
+  const due=loans.filter(l=>Date.now()-(l.ts||Date.now())>=7*864e5);
+  if(!due.length)return;
+  const today=ymd(new Date());
+  if(store.get('remDay','')===today)return;
+  const ul=$('#rem-ul');ul.textContent='';
+  due.forEach(l=>{
+    const li=document.createElement('li');
+    const t=document.createElement('span');t.className='t';
+    t.textContent=l.n+' · '+fmt(l.a)+' ₪ · לפני '+Math.floor((Date.now()-l.ts)/864e5)+' ימים';
+    li.append(t);ul.append(li);
+  });
+  $('#rem').hidden=false;
+}
+$('#rem-ok').onclick=()=>{store.set('remDay',ymd(new Date()));$('#rem').hidden=true};
+$('#rem-go').onclick=()=>{store.set('remDay',ymd(new Date()));$('#rem').hidden=true;location.hash='#loans'};
 
 /* מע״מ */
 let vatInc=false;
@@ -335,7 +399,7 @@ $('#t-reset').onclick=()=>setTotal(orig);
   b.onclick=()=>setTotal(m*60);$('#t-pre').append(b);
 });
 
-drawList();drawLoans();resetLoan();resetSp();drawSpend();vat();split();$('#c-u').dispatchEvent(new Event('input'));paint(total);show();
+drawTabs();drawList();drawLoans();resetLoan();resetSp();drawSpend();vat();split();$('#c-u').dispatchEvent(new Event('input'));paint(total);show();remind();document.addEventListener('visibilitychange',()=>{if(!document.hidden)remind()});
 </script>
 </body>
 </html>
